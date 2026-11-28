@@ -1,59 +1,57 @@
 package ua.parking;
 
 import org.junit.jupiter.api.Test;
-import ua.parking.exception.InvalidDataException;
-import ua.parking.model.Driver;
-import ua.parking.model.ZoneType;
-import ua.parking.model.Zone;
-import ua.parking.util.DriverLoader;
-import static org.junit.jupiter.api.Assertions.*;
 
+import ua.parking.exception.DuplicateIdentityException;
+import ua.parking.model.Driver;
+import ua.identity.GenericRepository;
+import static org.junit.jupiter.api.Assertions.*;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 public class TestSystem {
-    @Test
-    @DisplayName("Driver creation")
-    void testDriverCreation() {
-        Driver driver = new Driver("12345", "Іван Іванов", "+380509876543");
-        assertEquals("12345", driver.taxId(), "taxId has to equal");
-        assertEquals("Іван Іванов", driver.FullName(), "Name has to equal");
-    }
-    @Test
-    @DisplayName("Zone Creation")
-    void testZoneCreation() {
-        Zone zone = new Zone("Z-02", ZoneType.VIP, 50.0);
-        assertEquals("Z-02", zone.getZoneCode(), "Code has to be equal");
-        assertEquals(50.0, zone.getRatePerHour(), "Rate has to equal");
+    private GenericRepository<Driver> driverRepo;
+
+    @BeforeEach
+    void setup() {
+        driverRepo = new GenericRepository<>(Driver::taxId, "Driver");
     }
 
     @Test
-    @DisplayName("Parse bad line")
-    void testParseLine() {
-        String badLine = "12345,,+380509876543";
-        assertThrows(InvalidDataException.class, () -> {DriverLoader.parseLine(badLine, 5);});
-    }
-    @Test
-    @DisplayName("Parse bad line no comas")
-    void testParseLineNoComas() {
-        String badline = "123456";
-        assertThrows(InvalidDataException.class, () -> {
-            DriverLoader.parseLine(badline, 10);
-        });
-    }
+    @DisplayName("add+findbyidentity")
+    void testAddAndFind() {
+        Driver driver = new Driver("123456", "Іван Іванов", "+380509318765");
+        driverRepo.add(driver);
 
-    @Test
-    @DisplayName("Zone coef")
-    void testZoneCoef() {
-        assertEquals(2.0, ZoneType.VIP.getCoef());
-        assertEquals(1.5, ZoneType.UNDERGROUND.getCoef());
-        assertEquals(1.0, ZoneType.OVERGROUND.getCoef());
+        Optional<Driver> found = driverRepo.findByIdentity("123456");
+        assertTrue(found.isPresent());
+        assertEquals(driver, found.get());
     }
     @Test
-    @DisplayName("Zone setter")
-    void testZoneSetter() {
-        Zone zone = new Zone("A-02", ZoneType.UNDERGROUND, 30.0);
-        assertThrows(IllegalArgumentException.class, () -> {
-            zone.setRatePerHour(-10.0);
-        });
-        assertEquals(30.0, zone.getRatePerHour());
+    @DisplayName("Missing identity")
+    void findIdentityMissing() {
+        Driver driver = new Driver("123456", "Іван Іванов", "+380509318765");
+        driverRepo.add(driver);
+        Optional<Driver> found = driverRepo.findByIdentity("999999");
+        assertTrue(found.isEmpty());
+    }
+    @Test
+    @DisplayName("Add duplicate")
+    void addDuplicates() {
+        Driver driver = new Driver("123456", "Іван Іванов", "+380509318765");
+        Driver driver2 = new Driver("123456", "Сергій Сергійович", "+380509318765");
+        driverRepo.add(driver);
+        assertThrows(DuplicateIdentityException.class, () -> driverRepo.add(driver2));
+        assertEquals(1, driverRepo.findAll().size());
+    }
+    @Test
+    @DisplayName("Removing invalid data")
+    void testRemove() {
+        Driver driver = new Driver("123456", "Іван Іванов", "+380509318765");
+        driverRepo.add(driver);
+        assertTrue(driverRepo.remove("123456"));
+        assertEquals(0, driverRepo.findAll().size());
+        assertFalse(driverRepo.remove("123456"));
+        assertFalse(driverRepo.remove(null));
     }
 }
