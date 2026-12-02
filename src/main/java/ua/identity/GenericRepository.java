@@ -2,16 +2,18 @@ package ua.identity;
 
 import java.util.*;
 import org.slf4j.LoggerFactory;
-
 import ua.parking.exception.DuplicateIdentityException;
 import org.slf4j.Logger;
 
 public class GenericRepository<T> {
     private static final Logger log = LoggerFactory.getLogger(GenericRepository.class);
-    private final List<T> items = new ArrayList<>();
+    private final Map<String, T> items = new LinkedHashMap<>();
     private final IdentityExtractor<T> extractor;
     private final String entityName;
-    public GenericRepository(IdentityExtractor<T> extractor, String entityName) {
+    public GenericRepository(String entityName, IdentityExtractor<T> extractor) {
+        if(entityName == null || entityName.isBlank() || extractor == null) {
+            throw new IllegalArgumentException("Entity name or extractor must not be null");
+        }
         this.extractor = extractor;
         this.entityName = entityName;
     }
@@ -20,43 +22,64 @@ public class GenericRepository<T> {
             throw new IllegalArgumentException("Cannot add null item");
         }
         String id = extractor.identityOf(item);
-        if(findByIdentity(id).isPresent()) {
+        if(items.containsKey(id)) {
             String msg = String.format("Dublicat in repository '%s'! '%s' already exists", id, entityName);
             log.error(msg);
             throw new DuplicateIdentityException(msg);
         }
-        items.add(item);
+        items.put(id, item);
         log.info("Successfully added object with id={}", id);
-    }
-    public boolean remove(String identity) {
-        if(identity == null) {
-            log.warn("Cannot remove {} with null identity", entityName);
+    } 
+    public boolean addIfAbsent(T item) {
+        if(item == null) {
+            throw new IllegalArgumentException("Cannot add null item");
+        }
+        String id = extractor.identityOf(item);
+        if(items.containsKey(id)) {
+            String msg = String.format("Dublicat in repository '%s'! '%s' already exists ( if absent )", entityName, id);
+            log.warn(msg);
             return false;
         }
-        for(int i = 0; i < items.size(); i++) {
-            if(identity.equals(extractor.identityOf(items.get(i)))) {
-                items.remove(i);
-                log.info("Successfully removed object with id={}", identity);
-                return true;
-            }
+        items.put(id, item);
+        log.info("Successfully added object with id={}", id);
+        return true;
+    }
+    public void addAll(Collection<? extends T> items) {
+        if(items == null) {
+            throw new IllegalArgumentException("Collection if items must not be null");
+        }
+        for(T item : items) {
+            addIfAbsent(item);
+        }
+    }
+    public boolean removeByIdentity(String identity) {
+        if(identity == null) {
+            log.warn("Cannot remove {} with null identity", entityName);
+            throw new IllegalArgumentException("Cannot remove null item");
+        }
+        T removed = items.remove(identity);
+        if(removed != null) {
+            log.info("Successfully removed object with id={}", identity);
+            return true;
         }
         log.warn("{} with id={} not found for deletion", entityName, identity);
         return false;
     }
     public Optional<T> findByIdentity(String identity) {
         if(identity == null) {
-            log.warn("Cannot find null item {}", identity);
-            return Optional.empty();
+            throw new IllegalArgumentException("Cannot find null item");
         }
-        for(T item : items) {
-         if(identity.equals(extractor.identityOf(item))) {
+        T found = items.get(identity);
+        if(found != null) {
             log.debug("Found object in {} by identity={}", entityName, identity);
-            return Optional.of(item);
-         }
+            return Optional.of(found);
         }
         return Optional.empty();
     }
     public List<T> findAll() {
-        return List.copyOf(items);
+        return List.copyOf(items.values());
+    }
+    public int size() {
+        return items.size();
     }
 }
