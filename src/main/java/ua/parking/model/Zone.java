@@ -1,10 +1,11 @@
 package ua.parking.model;
 
+import java.util.Comparator;
 import java.util.Objects;
 
 import ua.parking.util.ParkingUtils;
 import ua.common.BaseEntity;
-public class Zone extends BaseEntity {
+public class Zone extends BaseEntity implements Comparable<Zone> {
     private String zoneCode;
     private ZoneType type;
     private double ratePerHour;
@@ -34,5 +35,9 @@ public class Zone extends BaseEntity {
     }
     public String toString() {
         return "Zone{" + zoneCode + "}, type=" + type + ", ratePerHour=" + ratePerHour + ". Created at: " + createdAt;
+    }
+    @Override
+    public int compareTo(Zone other) {
+        return Comparator.comparing(Zone::getZoneCode).compare(this, other);
     }
 }
