@@ -1,0 +1,63 @@
+- zoneCode: "Z-01"
+  type: "OVERGROUND"
+  ratePerHour: 25.0
+
+- zoneCode: "Z-02"
+  type: "UNDERGROUND"
+  ratePerHour: 30.0
+
+- zoneCode: "Z-03"
+  type: "VIP"
+  ratePerHour: 60.0
+
+- zoneCode: "Z-04"
+  type: "UNDERGROUND"
+  ratePerHour: 20.5
+
+- zoneCode: ""
+  type: "UNDERGROUND"
+  ratePerHour: 25.0
+
+- zoneCode: "Z-05"
+  type: "VIP"
+  ratePerHour: 75.0
+
+- zoneCode: "Z-06"
+  type: "UNDERGROUND"
+  ratePerHour: 22.0
+
+- zoneCode: "Z-07"
+  type: "OVERGROUND"
+  ratePerHour: -15.0
+
+- zoneCode: "Z-08"
+  type: "VIP"
+  ratePerHour: 55.0
+
+- zoneCode: "Z-01"
+  type: "VIP"
+  ratePerHour: 90.0
+
+- zoneCode: "Z-09"
+  type: "OVERGROUND"
+  ratePerHour: 18.0
+
+- zoneCode: "Z-10"
+  type: "VIP"
+  ratePerHour: 0.0
+
+- zoneCode: "Z-11"
+  type: "OVERGROUND"
+  ratePerHour: 28.0
+
+- zoneCode: "Z-12"
+  type: "VIP"
+  ratePerHour: 65.0
+
+- zoneCode: "Z-13"
+  type: "UNDERGROUND"
+  ratePerHour: 35.0
+
+- zoneCode: "Z-14"
+  type: "VIP"
+  ratePerHour: 20.0
