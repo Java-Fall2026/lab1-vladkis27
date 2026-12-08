@@ -18,7 +18,7 @@ public class Main {
        driversById.add(new Driver("111111", "Ivan Ivanov", "+380509004567"));
        driversById.add(new Driver("222222", "Sergiy Sergiyov", "+380951007654"));
 
-       System.out.println("Added 2 drivers with the same taxid. TreesetSize: " + driversById.size());
+       System.out.println("Added 2 drivers with the same taxid and 1 unique. TreesetSize: " + driversById.size());
        System.out.println("Drivers: " + driversById);
 
       System.out.println("Наповнення репозиторіїв");
