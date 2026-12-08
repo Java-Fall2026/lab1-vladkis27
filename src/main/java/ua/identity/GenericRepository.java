@@ -4,7 +4,7 @@ import java.util.*;
 import org.slf4j.LoggerFactory;
 import ua.parking.exception.DuplicateIdentityException;
 import org.slf4j.Logger;
-
+import java.util.stream.Stream;
 public class GenericRepository<T> {
     private static final Logger log = LoggerFactory.getLogger(GenericRepository.class);
     private final Map<String, T> items = new LinkedHashMap<>();
@@ -81,5 +81,26 @@ public class GenericRepository<T> {
     }
     public int size() {
         return items.size();
+    }
+
+    public List<T> findAllSorted(Comparator<T> comparator) {
+        if(comparator == null) {
+            throw new IllegalArgumentException("Comparator must not be null");
+        }
+        return items.values().stream().sorted(comparator).toList();
+    }
+    public List<T> findAllSortedByIdentity(SortOrder order) {
+        if(order == null) {
+            throw new IllegalArgumentException("SortOrder must not be null");
+        }
+        Comparator<String> keyComparator = (order == SortOrder.ASC) ? Comparator.naturalOrder() : Comparator.reverseOrder();
+        return items.keySet().stream().sorted(keyComparator).map(items::get).toList();
+    }
+
+
+    // ЧАСТИНА 2
+
+    public Stream<T> stream() {
+        return items.values().stream();
     }
 }
